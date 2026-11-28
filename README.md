@@ -1,33 +1,99 @@
-# AI Math Notes
-![AI-Math-Notes](https://github.com/ayushpai/AI-Math-Notes/assets/43297680/b2a2b0ce-5d1b-4639-8549-4f2725eb4c28)
+# AI-Math-Notes: The Cambridge-Malevich Universal Whiteboard
 
-AI Math Notes is an interactive drawing application that allows users to draw mathematical equations on a canvas. Once an equation is drawn, the application uses a multimodal LLM to calculate and display the result next to the equals sign. The application is built using Python with the Tkinter library for the graphical user interface and PIL for image processing. Inspired by Apple's ["Math Notes" demo](https://www.youtube.com/live/RXeOiIDNNek?si=zsfLkfVtCoCqk1ie&t=2806) from WWDC 2024.
+A desktop whiteboard app, built with PyQt5, where you draw or type on a canvas and an OpenAI model responds on the canvas: solving handwritten equations, interpreting sketches, translating, suggesting words, assessing written English and building magic squares.
 
+This project began as a fork of [AI Math Notes](https://github.com/ayushpai/AI-Math-Notes) by Ayush Pai, a Tkinter app that solves handwritten equations. It has since been rewritten with a PyQt5 interface and a set of additional functions.
 
-## Setup & Installation
-- Install libraries: `pip install -r requirements.txt`
-- Setup OpenAI API as enviorment variable
+---
 
+## Functions
 
-## Usage
-- Run the application: `python app.py`
-### Application Interface
+Choose a function with its button, then draw or type on the canvas and press **Submit**. In typing mode, Enter also submits.
 
-The app works by placing the answer next to an equation that has not been solved (AKA an equals sign with nothing to the right of it). An equals sign must be the last thing you wrote before clicking calculate.
+### Drawing functions
 
-- Canvas: Draw equations using your mouse. The canvas background is black, and the drawing color is white.
-- Clear Button: Clears the entire canvas.
-- Undo Button (Ctrl/Cmd Z): Undoes the last drawing action
-- Calculate Button (Enter/Return): Calculates the drawn equation and displays the result next to the equals sign.
+Draw with the mouse.
 
-### Example
-- Draw an equation on the canvas, such as `5 + 3 =`
-- Press Enter or click the Calculate button.
-- The result (e.g., 8) will be displayed next to the equals sign in orange color.
+| Function | What happens | Model |
+|---|---|---|
+| **Solve Math Equation** | Write an equation ending in `=`. The answer is written onto the canvas. | `gpt-4o` |
+| **Interpret Image** | Draw a simple sketch. The model describes what it thinks it shows. | `gpt-4o` |
+| **Magic Square** | Write an odd number. The app builds a magic square of that order, so that every row, column and diagonal has the same total. Hover over a cell to highlight its row and column and show that total. | `gpt-4o` reads the number; the square is calculated locally |
 
-## Future Improvements
-- Auto-detect Equals Sign: Implement a computer vision model to detect the equals sign so that it doesn't have to be the last thing you drew. This will improve usability and accuracy in placing the answer.
-- Any contributions are welcome!
+### Typing functions
 
-## License 
-This project is licensed under the MIT License.
+Type with the keyboard.
+
+| Function | What happens | Model |
+|---|---|---|
+| **Translate to French** | Type a phrase. Its French translation is written onto the canvas. | `gpt-4` |
+| **Suggest Next Word** | Type a phrase. The model suggests the next word. | `gpt-4` |
+| **Assess English** | A painting, Gainsborough's *Mr and Mrs Andrews*, is shown. Describe it in English. The model gives gentle, detailed feedback and, where possible, a CEFR level. | `gpt-4` |
+
+### Choosing which functions appear
+
+The `SUBSCRIPTION` environment variable controls which function buttons are shown:
+
+| `SUBSCRIPTION` | Buttons shown |
+|---|---|
+| Not set, or below 100 | **Submit** and **Clear** only. **Solve Math Equation** is used by default. |
+| 100 or more | Adds **Suggest Next Word** and **Solve Math Equation** |
+| 200 or more | Adds **Translate to French** and **Interpret Image** |
+| 300 or more | Adds **Magic Square** and **Assess English** |
+
+---
+
+## Setup
+
+Requires Python 3.
+
+```bash
+pip install PyQt5 pillow "openai<1.0"
+```
+
+The app uses the pre-1.0 OpenAI Python interface (`openai.ChatCompletion`), so `openai` must be a version below 1.0.
+
+Set your OpenAI API key and the subscription level:
+
+```bash
+export OPENAI_KEY="your-openai-api-key"
+export SUBSCRIPTION=300
+```
+
+## Running it
+
+Run from this folder, because the app loads its images and writes `canvas_image.png` using relative paths:
+
+```bash
+python3 main.py
+```
+
+To check that your API key works before starting the app, run:
+
+```bash
+python3 testing.py
+```
+
+This lists the models available to your key and sends a short test prompt.
+
+---
+
+## Files
+
+| Path | Contents |
+|---|---|
+| `main.py` | The application |
+| `UPDATED.py` | An earlier version of the app, with a drop-down menu for four functions |
+| `testing.py` | OpenAI connection check |
+| `func_calculate/` | Magic square maths: the number series, the magic constant `n(n² + 1) / 2` and the square itself, built with the Siamese method for odd orders |
+| `func_output/magic_square.py` | The PyQt5 widget that displays the magic square, with row and column highlighting |
+| `func_input/`, `func_validation/` | Input and validation helpers for the magic square, using a small result-object pattern. They are not used by `main.py`. |
+| `andrews.png` | The painting shown for **Assess English** |
+| `canvas_image.png` | The most recent canvas snapshot, overwritten on each **Submit** |
+| `imagenet_classes.txt`, `preprocessed_image.png` | Not used by the current code |
+
+---
+
+## Licence
+
+MIT. See [LICENSE](LICENSE), which retains the copyright notice of the original AI Math Notes project.
